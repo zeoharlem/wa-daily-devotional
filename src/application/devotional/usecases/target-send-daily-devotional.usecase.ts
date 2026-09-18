@@ -30,7 +30,10 @@ export class TargetSendDailyDevotionalUseCase {
       const baseCap = await this.extractDevotional.execute(imageBuffer);
 
       const whatsAppGroupIds: Record<string, string> = {
-        PERAZIM_1: process.env.PERAZIM_1_WHATSAPP_GROUP!,
+        PROFESSIONALS: process.env.PROFESSIONALS_WHATSAPP_GROUP!,
+        WAMI_ORDAINED_MINISTER: process.env.WAMI_ORDAINED_MINISTER_WHATSAPP_GROUP!,
+        TRIUMPHANT_NATION_TN: process.env.TRIUMPHANT_NATION_TN_WHATSAPP_GROUP!,
+        TRIUMPHANT_NATION_UK: process.env.TRIUMPHANT_NATION_UK_WHATSAPP_GROUP!,
       };
 
       //Run a loop on the group ids
@@ -77,8 +80,8 @@ export class TargetSendDailyDevotionalUseCase {
   private captionBuilder(baseCaption: string, groupKey: string): string {
     const introMap: Record<string, string[]> = {
       PERAZIM_1: [
-        'Good morning Perazim family 🙏',
-        'Grace and peace to you, Perazim family 🌅',
+        'Good morning family 🙏',
+        'Grace and peace to you 🌅',
       ],
     };
 

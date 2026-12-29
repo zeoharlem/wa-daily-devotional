@@ -419,18 +419,14 @@ export class WhatsappService implements OnModuleInit, OnApplicationShutdown {
         throw new Error('WhatsApp client is not ready');
       }
 
-      const media = new MessageMedia(
-        'image/jpeg',
-        imageBuffer.toString('base64'),
-        'devotional.jpg',
-      );
+      const media = this.createDevotionalMedia(imageBuffer);
 
       await client.sendMessage(groupId, media, {
         caption,
         sendSeen: false,
       });
 
-      this.logger.log('📤 Devotional sent successfully');
+      this.logger.log('📤 Devotional sent successfully to WhatsApp group');
     } catch (error) {
       const message = this.getErrorMessage(error);
 
@@ -441,7 +437,7 @@ export class WhatsappService implements OnModuleInit, OnApplicationShutdown {
 
         this.ready = false;
 
-        await this.recoverClient('detached frame during sendMessage');
+        await this.recoverClient('detached frame during group sendMessage');
 
         // Retry the actual message after successful recovery.
         await this.sendSingleGroupMessage(groupId, imageBuffer, caption);
@@ -449,10 +445,95 @@ export class WhatsappService implements OnModuleInit, OnApplicationShutdown {
         return;
       }
 
-      this.logger.error(`WhatsApp Messaging failed: ${message}`);
+      this.logger.error(`WhatsApp group messaging failed: ${message}`);
 
       throw error;
     }
+  }
+
+  /**
+   * Sends the devotional to an individual WhatsApp account.
+   *
+   * The supplied number must be in international format. Formatting characters
+   * are stripped before WhatsApp resolves it to the actual chat ID.
+   */
+  async sendSinglePhoneMessage(
+    phoneNumber: string,
+    imageBuffer: Buffer,
+    caption: string,
+  ): Promise<void> {
+    const normalizedNumber = phoneNumber.replace(/[^\d]/g, '');
+
+    if (
+      !/^\d{8,15}$/.test(normalizedNumber) ||
+      normalizedNumber.startsWith('0')
+    ) {
+      throw new Error(
+        'Invalid WhatsApp phone number. Use international format, e.g. 2348012345678.',
+      );
+    }
+
+    try {
+      await this.ensureReady();
+
+      const client = this.client;
+
+      if (!client || !this.ready) {
+        throw new Error('WhatsApp client is not ready');
+      }
+
+      const whatsappId = await client.getNumberId(normalizedNumber);
+
+      if (!whatsappId) {
+        throw new Error(
+          `Phone number ending in ${normalizedNumber.slice(-4)} is not registered on WhatsApp`,
+        );
+      }
+
+      const media = this.createDevotionalMedia(imageBuffer);
+
+      await client.sendMessage(whatsappId._serialized, media, {
+        caption,
+        sendSeen: false,
+      });
+
+      this.logger.log(
+        `📤 Devotional sent successfully to WhatsApp number ending in ${normalizedNumber.slice(-4)}`,
+      );
+    } catch (error) {
+      const message = this.getErrorMessage(error);
+
+      if (this.isDetachedFrameError(message)) {
+        this.logger.error(
+          '❌ WhatsApp Web frame detached. Starting client recovery.',
+        );
+
+        this.ready = false;
+
+        await this.recoverClient(
+          'detached frame during individual sendMessage',
+        );
+
+        // Retry the actual message after successful recovery.
+        await this.sendSinglePhoneMessage(phoneNumber, imageBuffer, caption);
+
+        return;
+      }
+
+      this.logger.error(
+        `WhatsApp individual messaging failed for number ending in ${normalizedNumber.slice(-4)}: ${message}`,
+      );
+
+      throw error;
+    }
+  }
+
+  private createDevotionalMedia(imageBuffer: Buffer): MessageMedia {
+    return new MessageMedia(
+      'image/jpeg',
+      imageBuffer.toString('base64'),
+      'devotional.jpg',
+    );
   }
 
   // ---------------------------------------------------------------------------

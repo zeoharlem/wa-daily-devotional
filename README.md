@@ -100,4 +100,10 @@ WHATSAPP_PHONE_NUMBERS=2348012345678,2348098765432
 - Separate multiple recipients with commas.
 - Leave the variable unset or empty to disable individual delivery. Existing group delivery is unaffected.
 
-The application checks each number with WhatsApp before sending. Numbers that are invalid or are not registered on WhatsApp are logged and skipped. A failure for one recipient does not stop delivery to the other configured groups or numbers.
+Individual delivery runs through its own use case and scheduler, independently of group delivery. The existing group schedule remains 5:00 AM Africa/Lagos. Configure the individual delivery schedule separately:
+
+```env
+WHATSAPP_PHONE_NUMBERS_CRON=0 6 * * *
+```
+
+The default individual delivery time is 6:00 AM Africa/Lagos. Use standard five-field cron syntax to change it. The application checks each number with WhatsApp before sending. Numbers that are invalid or are not registered on WhatsApp are logged and skipped. A failure for one individual recipient does not stop delivery to the remaining individual recipients.

@@ -5,7 +5,6 @@ import { WhatsappModule } from './infrastructure/whatsapp/whatsapp.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SendDailyDevotionalUseCase } from './application/devotional/usecases/send-daily-devotional.usecase';
 import { DevotionalScheduler } from './scheduler/devotional.scheduler';
-import { IndividualDevotionalScheduler } from './scheduler/individual-devotional.scheduler';
 import { ConfigModule } from '@nestjs/config';
 import { AiModule } from './infrastructure/ai/ai.module';
 import { FirestoreDevotionalRepository } from './infrastructure/firestore/firestore.respository';
@@ -38,7 +37,6 @@ import { DevotionalModule } from './application/devotional.module';
     // 🔹 Use cases & scheduler
     SendDailyDevotionalUseCase,
     DevotionalScheduler,
-    IndividualDevotionalScheduler,
   ],
 })
 export class AppModule {}

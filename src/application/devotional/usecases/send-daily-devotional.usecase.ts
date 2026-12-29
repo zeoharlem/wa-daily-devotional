@@ -32,39 +32,72 @@ export class SendDailyDevotionalUseCase {
       const baseCap = await this.extractDevotional.execute(imageBuffer);
 
       /*
-				 todo::-> get the whatsapp groups from api or firebase database as a list
-				  do not rely on the static representation of the whatsapp group id,
-				  get them dynamically from the api or database
-
-				  e.g const whatsAppGroupIds = await devotionalRepo.getAllWhatsAppGroup();
-				 */
-      const whatsAppGroupIds: Record<string, string> = {
-        PERAZIM_1: process.env.PERAZIM_1_WHATSAPP_GROUP!,
-        PERAZIM_2: process.env.PERAZIM_2_WHATSAPP_GROUP!,
-        TCC_LEADERS: process.env.TCC_LEADERS_WHATSAPP_GROUP!,
-        TCC_OLOGUNERU: process.env.TCC_OLOGUNERU_WHATSAPP_GROUP!,
-        PROFESSIONALS: process.env.PROFESSIONALS_WHATSAPP_GROUP!,
+       * Keep group IDs configured separately, as they are today. Individual
+       * recipients are configured through WHATSAPP_PHONE_NUMBERS in .env.
+       */
+      const whatsAppGroupIds: Record<string, string | undefined> = {
+        PERAZIM_1: process.env.PERAZIM_1_WHATSAPP_GROUP,
+        PERAZIM_2: process.env.PERAZIM_2_WHATSAPP_GROUP,
+        TCC_LEADERS: process.env.TCC_LEADERS_WHATSAPP_GROUP,
+        TCC_OLOGUNERU: process.env.TCC_OLOGUNERU_WHATSAPP_GROUP,
+        PROFESSIONALS: process.env.PROFESSIONALS_WHATSAPP_GROUP,
         WAMI_ORDAINED_MINISTER:
-          process.env.WAMI_ORDAINED_MINISTER_WHATSAPP_GROUP!,
-        TRIUMPHANT_NATION_TN: process.env.TRIUMPHANT_NATION_TN_WHATSAPP_GROUP!,
-        TRIUMPHANT_NATION_UK: process.env.TRIUMPHANT_NATION_UK_WHATSAPP_GROUP!,
+          process.env.WAMI_ORDAINED_MINISTER_WHATSAPP_GROUP,
+        TRIUMPHANT_NATION_TN: process.env.TRIUMPHANT_NATION_TN_WHATSAPP_GROUP,
+        TRIUMPHANT_NATION_UK: process.env.TRIUMPHANT_NATION_UK_WHATSAPP_GROUP,
       };
 
-      //Run a loop on the group ids
       for (const [groupKey, groupId] of Object.entries(whatsAppGroupIds)) {
         if (!groupId) continue;
 
         const caption = this.captionBuilder(baseCap, groupKey);
 
-        this.logger.log(`Sending devotional to ${groupKey}`);
+        this.logger.log(`Sending devotional to group: ${groupKey}`);
 
-        await this.whatsapp.sendSingleGroupMessage(
-          groupId,
-          imageBuffer,
-          caption,
+        try {
+          await this.whatsapp.sendSingleGroupMessage(
+            groupId,
+            imageBuffer,
+            caption,
+          );
+        } catch (error) {
+          this.logger.error(
+            `Failed to send devotional to group ${groupKey}; continuing with other recipients.`,
+            error instanceof Error ? error.stack : String(error),
+          );
+        }
+
+        // Keep the existing randomized delay between recipient sends.
+        await this.delay(20_000 + Math.floor(Math.random() * 5000));
+      }
+
+      const phoneNumbers = this.getConfiguredPhoneNumbers();
+
+      if (phoneNumbers.length > 0) {
+        this.logger.log(
+          `Starting individual devotional delivery for ${phoneNumbers.length} configured phone number(s).`,
         );
+      }
 
-        //Add random delay (20–25s) to avoid meta flagging account as scam
+      for (const phoneNumber of phoneNumbers) {
+        try {
+          this.logger.log(
+            `Sending devotional to individual WhatsApp recipient ending in ${phoneNumber.slice(-4)}.`,
+          );
+
+          await this.whatsapp.sendSinglePhoneMessage(
+            phoneNumber,
+            imageBuffer,
+            this.personalCaptionBuilder(baseCap),
+          );
+        } catch (error) {
+          this.logger.error(
+            `Failed to send devotional to individual recipient ending in ${phoneNumber.slice(-4)}; continuing with other recipients.`,
+            error instanceof Error ? error.stack : String(error),
+          );
+        }
+
+        // Avoid sending a burst of messages from the WhatsApp account.
         await this.delay(20_000 + Math.floor(Math.random() * 5000));
       }
     } catch (e) {
@@ -78,6 +111,33 @@ export class SendDailyDevotionalUseCase {
         this.logger.log('Memory buffer cleared.');
       }
     }
+  }
+
+  private getConfiguredPhoneNumbers(): string[] {
+    const configuredNumbers = process.env.WHATSAPP_PHONE_NUMBERS;
+
+    if (!configuredNumbers?.trim()) {
+      return [];
+    }
+
+    const uniqueNumbers = new Set<string>();
+
+    for (const entry of configuredNumbers.split(',')) {
+      const phoneNumber = entry.trim().replace(/[^\d]/g, '');
+
+      if (!phoneNumber) continue;
+
+      if (!/^\d{8,15}$/.test(phoneNumber) || phoneNumber.startsWith('0')) {
+        this.logger.warn(
+          `Skipping invalid WHATSAPP_PHONE_NUMBERS entry ending in ${phoneNumber.slice(-4)}. Use international format without a leading zero.`,
+        );
+        continue;
+      }
+
+      uniqueNumbers.add(phoneNumber);
+    }
+
+    return [...uniqueNumbers];
   }
 
   private async downloadImageBuffer(url: string): Promise<Buffer> {
@@ -104,6 +164,14 @@ export class SendDailyDevotionalUseCase {
 
   private delay(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  private personalCaptionBuilder(baseCaption: string): string {
+    return `Good morning 🙏
+
+${baseCaption}
+
+Have a blessed day ahead. Remain blessed and fruitful 🌿`;
   }
 
   private captionBuilder(baseCaption: string, groupKey: string): string {

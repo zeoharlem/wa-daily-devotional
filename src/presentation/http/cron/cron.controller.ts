@@ -1,5 +1,6 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { SendDailyDevotionalUseCase } from '../../../application/devotional/usecases/send-daily-devotional.usecase';
+import { SendDailyDevotionalToPhoneNumbersUseCase } from '../../../application/devotional/usecases/send-daily-devotional-to-phone-numbers.usecase';
 import { GetGroupIdByNameUseCase } from '../../../application/devotional/usecases/get-group-id-by-name.usecase';
 import { TargetSendDailyDevotionalUseCase } from '../../../application/devotional/usecases/target-send-daily-devotional.usecase';
 import { SendDailyDevotionalToPhoneNumbersUseCase } from '../../../application/devotional/usecases/send-daily-devotional-to-phone-numbers.usecase';
@@ -12,6 +13,7 @@ export class SearchQuery {
 export class CronController {
   constructor(
     private readonly sendDailyDevotional: SendDailyDevotionalUseCase,
+    private readonly sendDailyDevotionalToPhoneNumbers: SendDailyDevotionalToPhoneNumbersUseCase,
     private readonly groupIdByNameUseCase: GetGroupIdByNameUseCase,
     private readonly targetSendDailyDevotionalUseCase: TargetSendDailyDevotionalUseCase,
     private readonly sendDailyDevotionalToPhoneNumbersUseCase: SendDailyDevotionalToPhoneNumbersUseCase,
@@ -27,6 +29,13 @@ export class CronController {
   @Post('devotional/phones')
   async handlePhoneContactDevotional() {
     await this.sendDailyDevotionalToPhoneNumbersUseCase.execute();
+    return { status: 'ok' };
+  }
+
+  /** HTTP cron trigger for individual phone-number delivery only. */
+  @Post('devotional/individual')
+  async handleIndividualDailyDevotional() {
+    await this.sendDailyDevotionalToPhoneNumbers.execute();
     return { status: 'ok' };
   }
 

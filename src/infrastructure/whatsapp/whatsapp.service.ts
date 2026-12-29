@@ -464,7 +464,10 @@ export class WhatsappService implements OnModuleInit, OnApplicationShutdown {
   ): Promise<void> {
     const normalizedNumber = phoneNumber.replace(/[^\d]/g, '');
 
-    if (!/^\d{8,15}$/.test(normalizedNumber) || normalizedNumber.startsWith('0')) {
+    if (
+      !/^\d{8,15}$/.test(normalizedNumber) ||
+      normalizedNumber.startsWith('0')
+    ) {
       throw new Error(
         'Invalid WhatsApp phone number. Use international format, e.g. 2348012345678.',
       );
@@ -507,7 +510,9 @@ export class WhatsappService implements OnModuleInit, OnApplicationShutdown {
 
         this.ready = false;
 
-        await this.recoverClient('detached frame during individual sendMessage');
+        await this.recoverClient(
+          'detached frame during individual sendMessage',
+        );
 
         // Retry the actual message after successful recovery.
         await this.sendSinglePhoneMessage(phoneNumber, imageBuffer, caption);

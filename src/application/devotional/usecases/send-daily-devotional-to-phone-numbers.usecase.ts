@@ -96,6 +96,30 @@ export class SendDailyDevotionalToPhoneNumbersUseCase {
     }
   }
 
+
+  /** Deliver a prepared devotional without owning the WhatsApp client or buffer. */
+  async executePrepared(imageBuffer: Buffer, baseCaption: string): Promise<void> {
+    const phoneNumbers = this.getConfiguredPhoneNumbers();
+    if (phoneNumbers.length === 0) {
+      this.logger.log('No individual WhatsApp recipients configured. Skipping phone delivery.');
+      return;
+    }
+    const caption = this.personalCaptionBuilder(baseCaption);
+    this.logger.log(`Starting individual devotional delivery for ${phoneNumbers.length} recipient(s).`);
+    for (const phoneNumber of phoneNumbers) {
+      try {
+        this.logger.log(`Sending devotional to individual recipient ending in ${phoneNumber.slice(-4)}.`);
+        await this.whatsapp.sendSinglePhoneMessage(phoneNumber, imageBuffer, caption);
+      } catch (error) {
+        this.logger.error(
+          `Failed to send devotional to individual recipient ending in ${phoneNumber.slice(-4)}; continuing with other recipients.`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      }
+      await this.delay(20_000 + Math.floor(Math.random() * 5000));
+    }
+  }
+
   private getConfiguredPhoneNumbers(): string[] {
     const configuredNumbers = process.env.WHATSAPP_PHONE_NUMBERS;
 

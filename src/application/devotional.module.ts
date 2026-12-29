@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DeliverDailyDevotionalUseCase } from './devotional/usecases/deliver-daily-devotional.usecase';
 import { SendDailyDevotionalUseCase } from './devotional/usecases/send-daily-devotional.usecase';
 import { SendDailyDevotionalToPhoneNumbersUseCase } from './devotional/usecases/send-daily-devotional-to-phone-numbers.usecase';
 import { ExtractDevotionalTextUseCase } from './devotional/usecases/extract-devotional-text.usecase';
@@ -13,6 +14,7 @@ import { TargetSendDailyDevotionalUseCase } from './devotional/usecases/target-s
 @Module({
   imports: [AiModule, HttpModule, WhatsappModule, FirestoreModule],
   providers: [
+    DeliverDailyDevotionalUseCase,
     SendDailyDevotionalUseCase,
     SendDailyDevotionalToPhoneNumbersUseCase,
     ExtractDevotionalTextUseCase,
@@ -24,6 +26,7 @@ import { TargetSendDailyDevotionalUseCase } from './devotional/usecases/target-s
     },
   ],
   exports: [
+    DeliverDailyDevotionalUseCase,
     SendDailyDevotionalUseCase,
     SendDailyDevotionalToPhoneNumbersUseCase,
     GetGroupIdByNameUseCase,

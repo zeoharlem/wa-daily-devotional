@@ -12,9 +12,9 @@ export class SearchQuery {
 export class CronController {
   constructor(
     private readonly sendDailyDevotional: SendDailyDevotionalUseCase,
+    private readonly sendDailyDevotionalToPhoneNumbersUseCase: SendDailyDevotionalToPhoneNumbersUseCase,
     private readonly groupIdByNameUseCase: GetGroupIdByNameUseCase,
     private readonly targetSendDailyDevotionalUseCase: TargetSendDailyDevotionalUseCase,
-    private readonly sendDailyDevotionalToPhoneNumbersUseCase: SendDailyDevotionalToPhoneNumbersUseCase,
   ) {}
 
   /* hit this endpoint if you are using http cronjob */

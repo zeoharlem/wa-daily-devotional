@@ -25,14 +25,20 @@ export class DeliverDailyDevotionalUseCase {
     let whatsappReady = false;
     try {
       const devotionalDate = date ?? new Date().toISOString().split('T')[0];
-      const devotional = await this.devotionalRepo.findDevotionalByDate(devotionalDate);
+      const devotional =
+        await this.devotionalRepo.findDevotionalByDate(devotionalDate);
       if (!devotional) {
-        this.logger.warn(`No devotional found for ${devotionalDate}; skipping delivery.`);
+        this.logger.warn(
+          `No devotional found for ${devotionalDate}; skipping delivery.`,
+        );
         return;
       }
-      const response = await this.httpService.axiosRef.get(devotional.imagePath, {
-        responseType: 'arraybuffer',
-      });
+      const response = await this.httpService.axiosRef.get(
+        devotional.imagePath,
+        {
+          responseType: 'arraybuffer',
+        },
+      );
       imageBuffer = Buffer.from(response.data);
       const baseCaption = await this.extractDevotional.execute(imageBuffer);
       await this.whatsapp.ensureReady();
@@ -41,18 +47,25 @@ export class DeliverDailyDevotionalUseCase {
       try {
         await this.sendToGroups.executePrepared(imageBuffer, baseCaption);
       } catch (error) {
-        this.logger.error('Group devotional delivery failed; continuing with individual recipients.',
-          error instanceof Error ? error.stack : String(error));
+        this.logger.error(
+          'Group devotional delivery failed; continuing with individual recipients.',
+          error instanceof Error ? error.stack : String(error),
+        );
       }
+
       try {
         await this.sendToPhoneNumbers.executePrepared(imageBuffer, baseCaption);
       } catch (error) {
-        this.logger.error('Individual devotional delivery failed.',
-          error instanceof Error ? error.stack : String(error));
+        this.logger.error(
+          'Individual devotional delivery failed.',
+          error instanceof Error ? error.stack : String(error),
+        );
       }
     } catch (error) {
-      this.logger.error('Daily devotional preparation or delivery failed.',
-        error instanceof Error ? error.stack : String(error));
+      this.logger.error(
+        'Daily devotional preparation or delivery failed.',
+        error instanceof Error ? error.stack : String(error),
+      );
     } finally {
       if (whatsappReady) await this.whatsapp.destroyClient();
       if (imageBuffer) {

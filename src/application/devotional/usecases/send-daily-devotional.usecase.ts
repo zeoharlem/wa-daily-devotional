@@ -32,12 +32,12 @@ export class SendDailyDevotionalUseCase {
       const baseCap = await this.extractDevotional.execute(imageBuffer);
 
       /*
-				 todo::-> get the whatsapp groups from api or firebase database as a list
-				  do not rely on the static representation of the whatsapp group id,
-				  get them dynamically from the api or database
+			  todo::-> get the whatsapp groups from api or firebase database as a list
+				do not rely on the static representation of the whatsapp group id,
+				get them dynamically from the api or database
 
-				  e.g const whatsAppGroupIds = await devotionalRepo.getAllWhatsAppGroup();
-				 */
+				e.g const whatsAppGroupIds = await devotionalRepo.getAllWhatsAppGroup();
+			*/
       const whatsAppGroupIds: Record<string, string> = {
         PERAZIM_1: process.env.PERAZIM_1_WHATSAPP_GROUP!,
         PERAZIM_2: process.env.PERAZIM_2_WHATSAPP_GROUP!,
@@ -80,7 +80,6 @@ export class SendDailyDevotionalUseCase {
     }
   }
 
-
   /** Deliver a prepared devotional; the caller owns client and buffer lifecycle. */
   async executePrepared(imageBuffer: Buffer, baseCap: string): Promise<void> {
     const whatsAppGroupIds: Record<string, string> = {
@@ -89,7 +88,8 @@ export class SendDailyDevotionalUseCase {
       TCC_LEADERS: process.env.TCC_LEADERS_WHATSAPP_GROUP!,
       TCC_OLOGUNERU: process.env.TCC_OLOGUNERU_WHATSAPP_GROUP!,
       PROFESSIONALS: process.env.PROFESSIONALS_WHATSAPP_GROUP!,
-      WAMI_ORDAINED_MINISTER: process.env.WAMI_ORDAINED_MINISTER_WHATSAPP_GROUP!,
+      WAMI_ORDAINED_MINISTER:
+        process.env.WAMI_ORDAINED_MINISTER_WHATSAPP_GROUP!,
       TRIUMPHANT_NATION_TN: process.env.TRIUMPHANT_NATION_TN_WHATSAPP_GROUP!,
       TRIUMPHANT_NATION_UK: process.env.TRIUMPHANT_NATION_UK_WHATSAPP_GROUP!,
     };

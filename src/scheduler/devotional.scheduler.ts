@@ -8,7 +8,6 @@ export class DevotionalScheduler {
     private readonly deliverDailyDevotional: DeliverDailyDevotionalUseCase,
   ) {}
 
-  /** @Cron('0 6 * * *'): 6AM cronjob **/
   @Cron('0 5 * * *', { timeZone: 'Africa/Lagos' })
   async handleDailyDevotional() {
     await this.deliverDailyDevotional.execute();

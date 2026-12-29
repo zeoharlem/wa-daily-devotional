@@ -20,6 +20,7 @@ export class SendDailyDevotionalToPhoneNumbersUseCase {
 
   async execute(date?: string): Promise<void> {
     let imageBuffer: Buffer | undefined;
+    let whatsappInitialized = false;
 
     try {
       const phoneNumbers = this.getConfiguredPhoneNumbers();
@@ -32,6 +33,7 @@ export class SendDailyDevotionalToPhoneNumbersUseCase {
       }
 
       await this.whatsapp.ensureReady();
+      whatsappInitialized = true;
 
       const today = date ?? new Date().toISOString().split('T')[0];
       const devotional = await this.devotionalRepo.findDevotionalByDate(today);
@@ -82,7 +84,9 @@ export class SendDailyDevotionalToPhoneNumbersUseCase {
         error instanceof Error ? error.stack : String(error),
       );
     } finally {
-      await this.whatsapp.destroyClient();
+      if (whatsappInitialized) {
+        await this.whatsapp.destroyClient();
+      }
 
       if (imageBuffer) {
         imageBuffer.fill(0);

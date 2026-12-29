@@ -12,15 +12,10 @@
 <a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
 <a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
 <a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us" /></a>
-    <a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
+<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord" /></a>
+<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers" /></a>
+<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors" /></a>
 </p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
 ## Description
 
@@ -29,60 +24,33 @@
 ## Project setup
 
 ```bash
-$ npm install
+pnpm install
 ```
 
 ## Compile and run the project
 
 ```bash
 # development
-$ npm run start
+pnpm start
 
 # watch mode
-$ npm run start:dev
+pnpm start:dev
 
 # production mode
-$ npm run start:prod
+pnpm start:prod
 ```
 
 ## Run tests
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+pnpm test
+pnpm test:e2e
+pnpm test:cov
 ```
 
 ## Resources
 
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on X (formerly Twitter) [@nestframework](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Check out the [NestJS documentation](https://docs.nestjs.com).
 
 ## WhatsApp recipients
 
@@ -100,10 +68,6 @@ WHATSAPP_PHONE_NUMBERS=2348012345678,2348098765432
 - Separate multiple recipients with commas.
 - Leave the variable unset or empty to disable individual delivery. Existing group delivery is unaffected.
 
-Individual delivery runs through its own use case and scheduler, independently of group delivery. The existing group schedule remains 5:00 AM Africa/Lagos. Configure the individual delivery schedule separately:
+Individual delivery has its own use case and scheduler, independent of group delivery. Both schedulers use NestJS `@nestjs/schedule` and the `@Cron` decorator. The existing group schedule remains 5:00 AM Africa/Lagos, while individual delivery runs at 6:00 AM Africa/Lagos. The two schedules are separate so they can be adjusted independently in their respective scheduler classes.
 
-```env
-WHATSAPP_PHONE_NUMBERS_CRON=0 6 * * *
-```
-
-The default individual delivery time is 6:00 AM Africa/Lagos. Use standard five-field cron syntax to change it. The application checks each number with WhatsApp before sending. Numbers that are invalid or are not registered on WhatsApp are logged and skipped. A failure for one individual recipient does not stop delivery to the remaining individual recipients.
+The application checks each number with WhatsApp before sending. Numbers that are invalid or are not registered on WhatsApp are logged and skipped. A failure for one individual recipient does not stop delivery to the remaining individual recipients.
